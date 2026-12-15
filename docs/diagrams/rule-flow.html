@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>自动化规则执行流程</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  html { background: #f6f2e9; }
+  body {
+    width: 1200px;
+    min-height: 0;
+    padding: 26px 30px 24px;
+    overflow: hidden;
+    background: #f6f2e9;
+    color: #17271f;
+    font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif;
+    display: flex;
+    flex-direction: column;
+  }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .eyebrow { font-size: 11.5px; font-weight: 700; letter-spacing: 1.8px; color: #708076; }
+  h1 { margin: 4px 0 3px; font-size: 32px; line-height: 1.15; }
+  .sub { font-size: 16px; color: #617269; }
+  .badge {
+    padding: 9px 16px; border-radius: 999px; background: #dff08b;
+    border: 2px solid rgba(30,73,58,.22); color: #183229;
+    font-size: 16px; font-weight: 800; white-space: nowrap; flex: none;
+  }
+  .triggers { margin-top: 16px; }
+  .section-title {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 8px;
+    font-size: 20px; font-weight: 800; color: #1e493a;
+  }
+  .section-title .rule { flex: 1; height: 2px; background: #cfd9bd; border-radius: 1px; }
+  .trigger-row { display: flex; gap: 9px; }
+  .trigger {
+    flex: 1; min-width: 0; background: #fffdf8; border: 1.4px solid #ddd6c4;
+    border-radius: 13px; padding: 9px 10px 10px;
+  }
+  .trigger .tt { font-size: 19px; font-weight: 800; display: flex; align-items: center; gap: 6px; }
+  .trigger .tt i { width: 8px; height: 8px; border-radius: 50%; background: #e08c44; display: inline-block; flex: none; }
+  .trigger .td { margin-top: 5px; font-size: 16px; line-height: 1.45; color: #4d5e54; }
+  .converge {
+    margin: 12px auto 10px; width: 100%;
+    background: #1e493a; color: #eef3e9; border-radius: 13px;
+    padding: 9px 16px; display: flex; align-items: center; gap: 9px;
+    font-size: 16.5px; line-height: 1.4;
+  }
+  .converge b { color: #dff08b; }
+  .converge .arrow { color: #dff08b; font-size: 19px; font-weight: 900; }
+  .pipeline { display: flex; flex-direction: column; gap: 24px; }
+  .step {
+    position: relative; display: flex; align-items: flex-start; gap: 11px;
+    background: #fffdf8; border: 1.4px solid #ddd6c4; border-radius: 14px;
+    padding: 11px 14px 12px; box-shadow: 0 5px 12px rgba(30,73,58,.045);
+  }
+  .step:not(:last-child)::after {
+    content: "↓"; position: absolute; left: 35px; bottom: -21px;
+    width: 16px; height: 16px; border-radius: 50%; background: #e1e9d4;
+    color: #1e493a; font-size: 12px; font-weight: 900; line-height: 16px; text-align: center;
+  }
+  .step .num {
+    flex: none; width: 32px; height: 32px; border-radius: 10px;
+    background: #1e493a; color: #dff08b; font-size: 17px; font-weight: 800;
+    display: flex; align-items: center; justify-content: center; line-height: 1;
+  }
+  .step .body { flex: 1; min-width: 0; }
+  .step .st { font-size: 22px; font-weight: 800; }
+  .step .sd { margin-top: 3px; font-size: 18px; line-height: 1.48; color: #445449; }
+  .step .sd b { color: #1e493a; }
+  .tag {
+    display: inline-block; margin: 4px 5px 0 0; padding: 2px 8px;
+    border-radius: 999px; background: #e9f1e4; border: 1px solid #cbd9bd;
+    font-size: 15px; font-weight: 700; color: #2d5142;
+  }
+  .step .checks { margin-top: 2px; font-size: 16px; color: #526157; }
+  .note {
+    margin-top: 13px; background: #1e493a; color: #eef3e9; border-radius: 15px;
+    padding: 12px 16px; font-size: 16px; line-height: 1.55;
+  }
+  .note b { color: #dff08b; font-weight: 700; }
+  .note .key { color: #dff08b; font-weight: 800; font-size: 17px; margin-right: 8px; }
+</style>
+</head>
+<body>
+  <header class="top">
+    <div>
+      <div class="eyebrow">NESTLIGHT · RULE ENGINE FLOW</div>
+      <h1>自动化规则执行流程</h1>
+      <div class="sub">所有输入最终都汇入同一条管道：排序 → 过滤 → 裁决 → 收尾 → 持久化</div>
+    </div>
+    <div class="badge">本人负责：全部模块（独立开发）</div>
+  </header>
+
+  <section class="triggers">
+    <div class="section-title">触发入口<span class="rule"></span></div>
+    <div class="trigger-row">
+      <div class="trigger"><div class="tt"><i></i>手动控制</div><div class="td">面板关闭时记录接管并重跑规则</div></div>
+      <div class="trigger"><div class="tt"><i></i>场景切换</div><div class="td">12 分钟接管；下一次评估跳过设备</div></div>
+      <div class="trigger"><div class="tt"><i></i>Mock 注入</div><div class="td">写入传感器读数后立即评估</div></div>
+      <div class="trigger"><div class="tt"><i></i>时间推演</div><div class="td">先推演 5 分钟环境，再评估规则</div></div>
+      <div class="trigger"><div class="tt"><i></i>规则管理</div><div class="td">保存配置；点“立即运行”才评估</div></div>
+    </div>
+  </section>
+
+  <div class="converge"><span class="arrow">↘</span><span>统一入口 <b>NestController</b>：深拷贝当前 NestState，再调用纯函数生成新快照</span></div>
+
+  <main class="pipeline">
+    <div class="step">
+      <div class="num">01</div>
+      <div class="body">
+        <div class="st">输入处理与快照</div>
+        <div class="sd"><b>manualSet</b> / <b>applyScene</b> / <b>applyMockEnvironment</b> / <b>tick</b> 等；越界值限幅，未知设备或场景保持原状态。</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="num">02</div>
+      <div class="body">
+        <div class="st">规则排序</div>
+        <div class="sd"><b>priority 3 → 1</b> 降序；同优先级按 <b>createdAt</b> 升序。高优先级先写入设备并占用它。</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="num">03</div>
+      <div class="body">
+        <div class="st">规则级过滤</div>
+        <div class="checks"><span class="tag">已启用</span><span class="tag">时间窗</span><span class="tag">条件组合</span><span class="tag">冷却</span> 任一不满足即跳过本条规则。</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="num">04</div>
+      <div class="body">
+        <div class="st">动作级裁决</div>
+        <div class="checks"><span class="tag">设备在线</span><span class="tag">本轮未被占用</span><span class="tag">未处于接管期</span> 逐动作检查；写入设备并累计实际生效动作，手动受阻时记录失败日志。</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="num">05</div>
+      <div class="body">
+        <div class="st">收尾与结果</div>
+        <div class="sd"><b>lastFiredAt = now</b>；生成成功 / 受阻日志；<b>autoActionsToday</b> 增加实际写入数；返回 EngineOutcome。</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="num">06</div>
+      <div class="body">
+        <div class="st">提交、保存与反馈</div>
+        <div class="sd">Index 的 <b>@State</b> 重新赋值 → 350 ms 防抖保存 → <b>StorageService.save</b> → Preferences.flush；页面隐藏时立即保存；Toast、规则卡和最近联动同步刷新。</div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="note">
+    <span class="key">关键语义</span>手动接管 <b>30 分钟</b> · 场景接管 <b>12 分钟</b> · 同一轮中一台设备只归属一个规则 · 冷却从 lastFiredAt 起算 · 时间窗支持跨午夜，区间左闭右开。
+  </footer>
+</body>
+</html>

@@ -1,0 +1,33 @@
+﻿# NestLight build evidence
+# Date: 2026-12-15 (Asia/Shanghai)
+# Environment: Windows 11, HarmonyOS Command Line Tools 5.0.1 Beta3, hvigor 5.10.3, JDK 17
+# Command: official hvigorw assembleHap (via local build helper)
+> hvigor [32mUP-TO-DATE :entry:default@GenerateLoaderJson...  [39m
+> hvigor [32mUP-TO-DATE :entry:default@ProcessLibs...  [39m
+> hvigor [32mUP-TO-DATE :entry:default@CompileResource...  [39m
+> hvigor [32mUP-TO-DATE :entry:default@DoNativeStrip...  [39m
+> hvigor [32mUP-TO-DATE :entry:default@CompileArkTS...  [39m
+> hvigor [32mFinished :entry:default@BuildJS... after 4 ms [39m
+> hvigor [32mUP-TO-DATE :entry:default@CacheNativeLibs...  [39m
+> hvigor [32mUP-TO-DATE :entry:default@GeneratePkgModuleJson...  [39m
+> hvigor [32mUP-TO-DATE :entry:default@PackageHap...  [39m
+powershell.exe : hvigorw.bat : > hvigor [33mWARN: Will skip sign 'hos_hap'. No signingConfigs profile is configured in
+ current project.
+At line:1 char:495
++ ... oding UTF8; powershell.exe -NoProfile -ExecutionPolicy Bypass -File ' ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (hvigorw.bat : >...urrent project.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+At C:\HarmonyOS\build-full.ps1:21 char:1
++ & (Join-Path $tools 'bin\hvigorw.bat') assembleHap --mode module -p p ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (> hvigor [33mW...urrent project.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+             If needed, configure the signingConfigs in C:\NestLight\build-profile.json5.[39m
+> hvigor [32mFinished :entry:default@SignHap... after 4 ms [39m
+> hvigor [32mFinished :entry:assembleHap... after 1 ms [39m
+> hvigor [32mBUILD SUCCESSFUL in 3 s 677 ms [39m
+
+exit=0

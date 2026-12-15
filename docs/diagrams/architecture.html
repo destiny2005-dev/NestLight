@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>栖光 NestLight 系统架构</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    width: 1600px;
+    height: 1140px;
+    overflow: hidden;
+    background: #f6f2e9;
+    color: #17271f;
+    font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif;
+    padding: 32px 44px 26px;
+    display: flex;
+    flex-direction: column;
+  }
+  .top { display: flex; align-items: center; justify-content: space-between; }
+  .brand { display: flex; align-items: center; gap: 18px; }
+  .logo {
+    width: 68px; height: 68px; border-radius: 20px;
+    background: #1e493a; color: #dff08b;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 38px; font-weight: 800; letter-spacing: 1px;
+    box-shadow: 0 10px 22px rgba(30,73,58,.18);
+  }
+  .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: 2.2px; color: #708076; }
+  h1 { margin: 5px 0 4px; font-size: 34px; line-height: 1.15; letter-spacing: .5px; }
+  .sub { font-size: 16px; color: #617269; }
+  .badge {
+    margin-left: 24px;
+    padding: 12px 22px;
+    border-radius: 999px;
+    background: #dff08b;
+    border: 2px solid rgba(30,73,58,.22);
+    color: #183229;
+    font-size: 18px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .diagram { flex: 1; margin-top: 22px; display: flex; flex-direction: column; justify-content: space-between; }
+  .layer {
+    display: flex;
+    border-radius: 20px;
+    overflow: hidden;
+    background: #fffdf8;
+    border: 1.5px solid #ddd6c4;
+    box-shadow: 0 8px 18px rgba(30,73,58,.055);
+  }
+  .label {
+    width: 140px;
+    flex: none;
+    background: #1e493a;
+    color: #f6f2e9;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    text-align: center;
+  }
+  .label b { font-size: 18px; letter-spacing: 1px; }
+  .label small { font-size: 10px; letter-spacing: 1.4px; color: #b8cec1; font-weight: 700; }
+  .row { flex: 1; display: flex; align-items: stretch; gap: 12px; padding: 12px 14px; }
+  .card {
+    flex: 1;
+    min-width: 0;
+    border-radius: 14px;
+    padding: 11px 13px 12px;
+    background: #f8f5ec;
+    border: 1.5px solid #e7e0d0;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .card .heads { display: flex; align-items: center; gap: 8px; }
+  .card .dot { width: 9px; height: 9px; border-radius: 50%; background: #1e493a; flex: none; }
+  .card .t { font-size: 17px; font-weight: 800; color: #17271f; }
+  .card .path { font-family: Consolas, "Cascadia Mono", monospace; font-size: 12px; color: #66766d; line-height: 1.35; word-break: break-word; }
+  .card .desc { font-size: 12.5px; line-height: 1.5; color: #425047; }
+  .card.ui { background: #f4f8e8; border-color: #d3e1a9; }
+  .card.ctrl { background: #eaf2ee; border-color: #bcd4ca; }
+  .card.core { background: #e7f2eb; border-color: #afcdbd; }
+  .card.data { background: #fbf1e2; border-color: #e4d1b6; }
+  .card.platform { background: #f0f0f4; border-color: #d5d5df; }
+  .flow {
+    height: 27px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    color: #4f6258;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .flow .arrow {
+    width: 26px; height: 18px; border-radius: 9px;
+    background: #e1e9d4;
+    display: flex; align-items: center; justify-content: center;
+    color: #1e493a; font-size: 15px; font-weight: 900;
+    line-height: 1;
+  }
+  .footer { display: flex; gap: 16px; align-items: stretch; margin-top: 16px; }
+  .note {
+    flex: 1;
+    background: #1e493a;
+    color: #eef3e9;
+    border-radius: 18px;
+    padding: 14px 20px 15px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+  .note .note-title { flex: none; font-size: 16px; font-weight: 800; color: #dff08b; letter-spacing: .5px; }
+  .note .note-body { font-size: 13px; line-height: 1.58; color: #eef3e9; }
+  .note .note-body b { color: #dff08b; font-weight: 700; }
+  .facts { flex: none; display: flex; gap: 10px; }
+  .fact {
+    width: 152px;
+    border-radius: 16px;
+    background: #fffdf8;
+    border: 1.5px solid #ddd6c4;
+    padding: 11px 12px;
+    display: flex; flex-direction: column; justify-content: center;
+  }
+  .fact b { font-size: 22px; line-height: 1.05; color: #1e493a; font-weight: 800; }
+  .fact span { margin-top: 6px; font-size: 11px; line-height: 1.4; color: #6b7a71; }
+</style>
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <div class="logo">栖</div>
+      <div>
+        <div class="eyebrow">HARMONYOS · ARKTS / ARKUI</div>
+        <h1>栖光 NestLight 系统架构</h1>
+        <div class="sub">离线本地状态 · 分层单向依赖 · 规则驱动的智能宿舍空间</div>
+      </div>
+    </div>
+    <div class="badge">本人负责：全部模块（独立开发）</div>
+  </header>
+
+  <main class="diagram">
+    <section class="layer">
+      <div class="label"><b>表现层</b><small>PRESENTATION</small></div>
+      <div class="row">
+        <div class="card ui">
+          <div class="heads"><span class="dot"></span><span class="t">ArkUI 页面</span></div>
+          <div class="path">pages/Index.ets · pages/RuleEditor.ets</div>
+          <div class="desc">空间 / 规则 / 洞察三 Tab；规则编辑页与 Router 参数导航</div>
+        </div>
+        <div class="card ui">
+          <div class="heads"><span class="dot"></span><span class="t">自定义组件</span></div>
+          <div class="path">components/*.ets</div>
+          <div class="desc">EnvTile · SceneCard · DeviceRow · RuleCard · PillChip，均通过 @Prop / 回调实现状态驱动</div>
+        </div>
+        <div class="card ui">
+          <div class="heads"><span class="dot"></span><span class="t">交互容器</span></div>
+          <div class="path">@Builder 底部面板 · Toast · 弹层</div>
+          <div class="desc">设备面板、环境模拟器、重置确认；统一由页面状态控制显示与关闭</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="flow"><span class="arrow">↓</span><span>用户事件、设备调节与表单输入</span><span class="arrow">↓</span></div>
+
+    <section class="layer">
+      <div class="label"><b>控制层</b><small>APPLICATION</small></div>
+      <div class="row">
+        <div class="card ctrl">
+          <div class="heads"><span class="dot"></span><span class="t">业务控制器</span></div>
+          <div class="path">service/NestController.ts</div>
+          <div class="desc">manualSet / applyScene / applyMockEnvironment / tick / runRules；规则启停、保存、删除与数据重置</div>
+        </div>
+        <div class="card ctrl">
+          <div class="heads"><span class="dot"></span><span class="t">页面生命周期与保存调度</span></div>
+          <div class="path">pages/Index.ets</div>
+          <div class="desc">启动/返回时加载；commit 后 350 ms 防抖保存；页面隐藏立即 flush；服务上下文与提示反馈</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="flow"><span class="arrow">↓</span><span>调用纯函数，生成新的 NestState 快照</span><span class="arrow">↓</span></div>
+
+    <section class="layer">
+      <div class="label"><b>领域层</b><small>DOMAIN</small></div>
+      <div class="row">
+        <div class="card core">
+          <div class="heads"><span class="dot"></span><span class="t">规则引擎</span></div>
+          <div class="path">core/RuleEngine.ts</div>
+          <div class="desc">优先级排序、时间窗、条件组合、冷却、设备占用、手动接管跳过与规则校验</div>
+        </div>
+        <div class="card core">
+          <div class="heads"><span class="dot"></span><span class="t">环境模型</span></div>
+          <div class="path">core/Environment.ts</div>
+          <div class="desc">温度 / 湿度 / 照度 / CO₂ 的逐分钟推演，以及设备能耗估算</div>
+        </div>
+        <div class="card core">
+          <div class="heads"><span class="dot"></span><span class="t">场景与舒适度</span></div>
+          <div class="path">core/Scenes.ts · core/Comfort.ts</div>
+          <div class="desc">四套场景动作；0–100 舒适度评分、等级与节能建议</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="flow"><span class="arrow">↓</span><span>领域结果：新 NestState、规则结果与日志</span><span class="arrow">↓</span></div>
+
+    <section class="layer">
+      <div class="label"><b>数据层</b><small>DATA</small></div>
+      <div class="row">
+        <div class="card data">
+          <div class="heads"><span class="dot"></span><span class="t">领域模型</span></div>
+          <div class="path">model/Domain.ts · model/Catalog.ts</div>
+          <div class="desc">类 / 接口 / 枚举定义；传感器、设备与规则的范围、标签和展示元数据</div>
+        </div>
+        <div class="card data">
+          <div class="heads"><span class="dot"></span><span class="t">快照构造与校验</span></div>
+          <div class="path">core/StateFactory.ts · core/Cloning.ts · core/StateCodec.ts</div>
+          <div class="desc">初始演示数据、显式深拷贝、JSON 编解码、版本与结构校验、损坏回退</div>
+        </div>
+        <div class="card data">
+          <div class="heads"><span class="dot"></span><span class="t">持久化服务</span></div>
+          <div class="path">service/StorageService.ets</div>
+          <div class="desc">Preferences 异步读写：nestlight_preferences / nest_state；异常捕获与 hilog</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="flow"><span class="arrow">↓</span><span>Ability / ArkData / Router API</span><span class="arrow">↓</span></div>
+
+    <section class="layer">
+      <div class="label"><b>平台能力</b><small>PLATFORM</small></div>
+      <div class="row">
+        <div class="card platform">
+          <div class="heads"><span class="dot"></span><span class="t">Ability Kit</span></div>
+          <div class="path">entryability/EntryAbility.ets</div>
+          <div class="desc">UIAbility 生命周期；WindowStage 加载 pages/Index 作为根页面</div>
+        </div>
+        <div class="card platform">
+          <div class="heads"><span class="dot"></span><span class="t">ArkData</span></div>
+          <div class="path">@kit.ArkData preferences</div>
+          <div class="desc">getPreferences / get / put / flush；以字符串形式保存完整状态快照</div>
+        </div>
+        <div class="card platform">
+          <div class="heads"><span class="dot"></span><span class="t">Router 与日志</span></div>
+          <div class="path">@ohos.router · @kit.PerformanceAnalysisKit</div>
+          <div class="desc">Index 与 RuleEditor 页面跳转、ruleId 参数；hilog 记录存储和生命周期</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="note">
+      <div class="note-title">关键数据流</div>
+      <div class="note-body">页面持有运行时 <b>NestState</b>；交互事件经 <b>NestController</b> 生成新快照，规则引擎 / 环境模型均为纯函数；提交后 350 ms 防抖写入 Preferences，页面隐藏时立即 flush；启动时读回并校验。</div>
+    </div>
+    <div class="facts">
+      <div class="fact"><b>0</b><span>网络请求 / 外部依赖</span></div>
+      <div class="fact"><b>5</b><span>设备类型</span></div>
+      <div class="fact"><b>22</b><span>核心逻辑测试</span></div>
+    </div>
+  </footer>
+</body>
+</html>
