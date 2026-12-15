@@ -1,0 +1,16 @@
+{
+  "name": "nestlight-logic-tests",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Headless regression suite for the NestLight domain and rule engine.",
+  "scripts": {
+    "test": "tsx --test tests/*.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^20.17.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}
