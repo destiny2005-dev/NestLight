@@ -1,0 +1,40 @@
+# HarmonyOS / DevEco build outputs
+.hvigor/
+.hvigor-user/
+.home/
+.npm-cache/
+.tmp/
+.preview/
+build/
+entry/build/
+entry/.preview/
+oh_modules/
+node_modules/
+local.properties
+.idea/
+*.hap
+*.hsp
+
+# Local logs and helper processes
+/preview-logs/
+/*.log
+/*.err
+/*.out
+frame-client*.log
+
+# Developer-only Previewer automation harness (not part of the application)
+tools/preview-pipe-server.js
+tools/frame-client/
+
+# Raw frame recordings and transient screenshots
+docs/screenshots/frames/
+docs/screenshots/latest-frame.jpg
+docs/screenshots/annotated.png
+docs/screenshots/contact-sheet.png
+
+# Local Python helper environments
+/tools/pylibs/
+/.venv/
+
+# Previewer inspector artifacts
+/tools/inspector-latest.json
