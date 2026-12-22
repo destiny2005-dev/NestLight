@@ -13,12 +13,12 @@
 
 栖光 NestLight 是一款完全离线运行的 HarmonyOS 智能宿舍模拟应用。它把“一间四人宿舍”抽象为可观察、可控制、可推演的状态机：温度、湿度、照度、CO₂ 与在寝状态由 Mock 模拟器或时间推演改变，灯光、空调、窗帘、加湿器与循环扇由手动、场景或规则改变。
 
-项目围绕课程主题三“智能场景规则编排与交互仿真系统”实现，重点不在静态界面，而在真实可执行的条件判断、状态更新、规则冲突裁决和本地持久化。
+例如，当室温升到 30℃、湿度降到 38%、CO₂ 达到 1100 ppm，且有人在寝时，三条规则会同时命中。“高温守护”和“闷室清风”都要控制循环扇，系统会让优先级更高的“高温守护”先执行。“闷室清风”仍能打开窗帘。最终日志中有三条规则、四个实际动作。
 
 - **真实规则引擎**：优先级、条件组合、时间窗、冷却、设备占用、手动/场景接管、失败日志。
 - **可交互的空间模拟**：设备底部面板、场景一键联动、环境模拟器、5 分钟/1.6 秒的时间推演。
 - **本地持久化**：每次状态提交后 350 ms 防抖写入 Preferences，页面隐藏立即 flush；启动时校验并恢复，损坏数据回退初始状态。
-- **个人独立完成**：需求、架构、全部模块、测试、文档与提交记录均由本人负责。
+- **项目分工**　个人项目，模块责任和提交范围见[个人贡献与提交记录](#个人贡献与提交记录)。
 
 ## 页面截图
 
@@ -38,9 +38,20 @@
 
 ## 演示录屏
 
-- 视频文件：[`docs/demo/nestlight-demo.mp4`](docs/demo/nestlight-demo.mp4)
-- 内容：时间推演、场景切换、设备手动控制、环境模拟器注入、规则联动与日志、规则编辑、空间洞察。
-- 录制方式：运行中的 ArkUI Previewer 真实帧流，底部叠加步骤字幕，触点标记按实际 tap/swipe 指令绘制；片头、片尾和冷启动转场使用说明卡。
+[查看或下载操作录屏（MP4，51.85 秒，约 28.5 MiB）](docs/demo/nestlight-demo.mp4)
+
+录屏取自运行中的 ArkUI Previewer。底部字幕和触点标记用于说明操作，片头、片尾和重启转场为说明卡。若浏览器未显示播放器，可下载原文件观看。
+
+| 时间 | 操作 | 可核对的结果 |
+| --- | --- | --- |
+| 00:03–00:09 | 打开空间页，拖动寝室灯光滑块 | 亮度变成 56%，进入 30 分钟手动接管 |
+| 00:10–00:16 | 保持在寝，注入 30.0℃、38%、280 lx 和 1100 ppm | 空调 24℃、循环扇 2 档、加湿器 2 档、窗帘 70% |
+| 00:17–00:22 | 编辑并保存“高温守护” | 温度阈值由 28.0℃ 改为 29.5℃ |
+| 00:23–00:29 | 查看联动日志和空间洞察 | “闷室清风”只记录窗帘动作，循环扇由“高温守护”控制 |
+| 00:30–00:41 | 推演两步，切换“安睡”和“专注” | 模拟时间到 20:50，温度降至 29.0℃，最后停在“专注” |
+| 00:43–00:49 | 重启预览进程，再打开规则页 | 空间页恢复 29.0℃，规则卡片仍显示 29.5℃ |
+
+另一次冷启动测试只改变室温。对比[重启前](docs/screenshots/11-persistence-before.jpg)和[重启后](docs/screenshots/12-persistence-after.jpg)，两张截图都显示 31.0℃。这是报告图 6.2 的独立用例。
 
 ## 功能一览
 
@@ -84,7 +95,7 @@
 - 设备能力：`@kit.ArkData` Preferences、`@kit.AbilityKit` UIAbility、`@ohos.router`、`@kit.PerformanceAnalysisKit` hilog
 - 工程：HarmonyOS SDK 5.0.1 Beta3，API 13，hvigor 5.10.3
 - 构建验证：Windows 11 + JDK 17 + Node.js 18.20.1 + HarmonyOS Command Line Tools + ArkUI Previewer
-- 逻辑测试：Node.js 18.20.1、TypeScript 5.7、tsx 4.19；无第三方运行时依赖
+- 逻辑测试：Node.js 18.20.1、TypeScript 5.9.3、tsx 4.23.16（按锁文件安装）；无第三方运行时依赖
 - 数据：Preferences 中的 JSON 字符串快照（`nestlight_preferences` / `nest_state`）
 
 ## 工程结构
@@ -111,7 +122,7 @@ NestLight/
 │  ├─ test-evidence/                逻辑测试日志
 │  ├─ demo/                         操作录屏
 │  └─ report/                       期末报告（DOCX / PDF）
-├─ tools/logic-tests/               22 项核心逻辑测试
+├─ tools/logic-tests/               22 项核心逻辑测试与 3 项恢复测试
 ├─ build-profile.json5
 ├─ oh-package.json5
 └─ README.md
@@ -149,12 +160,12 @@ $env:JAVA_HOME      = "C:\HarmonyOS\jdk\jdk-17.0.21.1+2"
 
 ```powershell
 cd tools/logic-tests
-npm install
+npm ci
 npm run typecheck
 npm test
 ```
 
-预期：TypeScript 类型检查通过，22 项测试全部通过。测试日志见 [`docs/test-evidence/logic-tests.log`](docs/test-evidence/logic-tests.log)。
+测试脚本显式列出两个文件，兼容 Windows 的文件名处理。报告第 5 章对应[原有 22 项测试](docs/test-evidence/logic-tests.log)。执行上述命令会同时运行新增的 3 项恢复测试，共计 25 项。见[复测日志](docs/test-evidence/regression-20261222.log)。
 
 ## 数据与持久化
 
@@ -171,21 +182,30 @@ npm test
 ## 测试与验证
 
 - **类型检查**：`npx tsc --noEmit` 通过
-- **逻辑测试**：22/22 通过；覆盖正常、边界、异常三类，包含规则优先级冲突、时间窗跨午夜、冷却边界、手动接管 30 分钟、场景、Mock 注入、控制器与编解码回退
+- **核心逻辑**　原有 22/22 通过；覆盖正常、边界、异常三类，包含规则优先级冲突、时间窗跨午夜、冷却边界、手动接管 30 分钟、场景、Mock 注入、控制器与编解码回退
+- **恢复测试**　[新增 3 项](tools/logic-tests/tests/recovery.test.ts)均通过。正常用例按录屏顺序调用控制器并核对整份 JSON 快照。边界用例保留关闭的窗帘和空规则、空日志列表。异常用例检查空日志项、日志字段类型错误、亮度越界、非布尔开关和重复规则编号。
 - **应用验证**：在 ArkUI Previewer 中完成主页面、设备面板、环境模拟器、规则编辑、规则触发、日志审计、洞察页、重置和冷启动恢复的实际操作
 - **持久化验证**：注入 31℃ 并触发规则后退出重建预览进程，启动时提示“已恢复上次的宿舍状态”，31℃ 状态被正确读回（见截图 11–12）
-- **证据**：[`docs/test-evidence`](docs/test-evidence)、[`docs/screenshots`](docs/screenshots)、[操作录屏](docs/demo/nestlight-demo.mp4)
+- **验证范围**　12 月 22 日重新完成了[未签名 HAP 构建](docs/test-evidence/build-20261222.log)和 [25 项逻辑测试](docs/test-evidence/regression-20261222.log)。截图与录屏来自 12 月 15 日的 Previewer 操作。自动化测试验证了 JSON 编解码，Preferences 的跨进程恢复由上述截图和视频展示。
 
 ## 个人贡献与提交记录
 
-- 作者：徐辅辰，学号 20240313142，班级 24物联1，专业 物联网工程（华为班）
-- 完成方式：**独立完成全部模块**——需求分析、系统架构、数据建模、规则引擎、环境推演、ArkUI 页面与组件、持久化、测试、文档与运行验证。
-- 源码提交记录直接保存在本仓库的 Git 历史中；报告第 4.3 节“Git 提交记录”列出了对应的提交哈希、提交说明和涉及文件。
-- GitHub 账号：[`destinycheneric02`](https://github.com/destinycheneric02)；仓库：[`destinycheneric02/NestLight`](https://github.com/destinycheneric02/NestLight)
+徐辅辰（20240313142），24物联1，物联网工程（华为班）。项目按个人方式完成，无其他组员。GitHub 账号为 [destinycheneric02](https://github.com/destinycheneric02)。
+
+| 提交 | 主要变更 | 核对位置 |
+| --- | --- | --- |
+| `4d3da41`、`132103f` | Stage 工程、领域模型与初始数据 | `AppScope/`、`model/`、`core/StateFactory.ts` |
+| `abbb666` | 规则执行、环境推演、场景、控制器及持久化 | `core/`、`service/` |
+| `d184ba7` | 主页面、规则编辑器、自定义组件 | `pages/`、`components/` |
+| `a06b221` | 22 项正常、边界及异常用例 | `tools/logic-tests/tests/core.test.ts` |
+| `6a5da25`、`7178e10` | 需求、架构图、运行证据、课程报告及 README | `docs/`、`README.md` |
+| `ab08e09` | 补充存档校验，修正 Windows 测试入口并增加 3 项恢复用例 | `core/StateCodec.ts`、`tools/logic-tests/tests/recovery.test.ts` |
+
+以上应用源码路径以 `entry/src/main/ets/` 为起点。报告表 4.1 对应前六个提交，报告原稿收录于 `7178e10`。12 月 22 日的修复、补测和交付材料整理使用了 Codex 辅助。可用 `git log --oneline` 查看完整历史，用 `git show ab08e09` 查看修复差异。
 
 ## 已知限制与说明
 
-- 应用不接入真实传感器或真实设备，设备与环境数据均为本地 Mock 数据，这是课程主题三的明确要求。
+- 应用不接入真实传感器或真实设备，设备与环境数据均为本地 Mock 数据，符合主题三允许使用 Mock 数据的要求。
 - 运行时环境为 HarmonyOS API 13；未请求网络、传感器、账号等权限。
 - 未包含签名凭据；构建产物为 unsigned HAP，仅用于验证工程可构建，未提交到仓库；如需真机安装，请在 DevEco Studio 中配置自动签名后重新构建。
 - 本次实际验证使用官方命令行工具链构建和 ArkUI Previewer 运行，未使用完整 IDE 的调试器/真机；工程保持标准 Stage 工程结构，可在 DevEco Studio 中打开。
@@ -203,7 +223,4 @@ npm test
 | 运行截图 | [`docs/screenshots`](docs/screenshots) |
 | 操作录屏 | [`docs/demo/nestlight-demo.mp4`](docs/demo/nestlight-demo.mp4) |
 | 测试日志 | [`docs/test-evidence/logic-tests.log`](docs/test-evidence/logic-tests.log) |
-
-## 独立完成声明
-
-本作品为《移动应用开发基础》期末大作业的个人独立完成项目。本人负责全部模块，包括但不限于：需求分析、系统架构、数据建模、规则引擎、环境推演、场景与舒适度算法、ArkUI 页面与自定义组件、场景/设备/模拟器/编辑器交互、Preferences 持久化、逻辑测试、文档与运行验证。项目不包含其他成员代码，Git 提交记录与源码内容一致。
+| 最新复测与构建 | [25 项测试](docs/test-evidence/regression-20261222.log) · [未签名 HAP 构建](docs/test-evidence/build-20261222.log) |

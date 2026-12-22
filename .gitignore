@@ -38,3 +38,7 @@ docs/screenshots/contact-sheet.png
 
 # Previewer inspector artifacts
 /tools/inspector-latest.json
+
+# Word and WPS temporary owner files
+~$*.docx
+~$*.doc
