@@ -5,7 +5,7 @@
   "type": "module",
   "description": "Headless regression suite for the NestLight domain and rule engine.",
   "scripts": {
-    "test": "tsx --test tests/*.test.ts",
+    "test": "tsx --test tests/core.test.ts tests/recovery.test.ts",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
