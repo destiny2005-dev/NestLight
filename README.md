@@ -5,7 +5,7 @@
 **《移动应用开发基础》期末大作业 · 主题三**  
 徐辅辰（20240313142）· 24物联1 · 指导教师：王旗
 
-[GitHub 仓库](https://github.com/destinycheneric02/NestLight) · [GitHub 账号](https://github.com/destinycheneric02) · [软件需求说明书](docs/软件需求说明书.md) · [操作录屏](docs/demo/nestlight-demo.mp4) · [期末报告](docs/report/移动应用开发基础-20240313142-徐辅辰-期末大作业报告.pdf)
+[GitHub 仓库](https://github.com/destiny2005-dev/NestLight) · [GitHub 账号](https://github.com/destiny2005-dev) · [软件需求说明书](docs/软件需求说明书.md) · [操作录屏](docs/demo/nestlight-demo.mp4) · [期末报告](docs/report/移动应用开发基础-20240313142-徐辅辰-期末大作业报告.pdf)
 
 ---
 
@@ -78,6 +78,8 @@
 ## 架构
 
 ![系统架构](docs/images/architecture.png)
+
+图中 22 项为初版核心逻辑测试。后续新增 3 项存档恢复测试，完整结果见[第 5 章对应的复测日志](docs/test-evidence/regression-20261222.log)。
 
 系统采用单向依赖的分层结构：
 
@@ -165,7 +167,7 @@ npm run typecheck
 npm test
 ```
 
-测试脚本显式列出两个文件，兼容 Windows 的文件名处理。报告第 5 章对应[原有 22 项测试](docs/test-evidence/logic-tests.log)。执行上述命令会同时运行新增的 3 项恢复测试，共计 25 项。见[复测日志](docs/test-evidence/regression-20261222.log)。
+测试脚本显式列出两个文件，兼容 Windows 的文件名处理。报告第 5 章汇总[原有 22 项核心测试](docs/test-evidence/logic-tests.log)和 3 项恢复测试，共计 25 项。见[完整复测日志](docs/test-evidence/regression-20261222.log)。
 
 ## 数据与持久化
 
@@ -190,7 +192,7 @@ npm test
 
 ## 个人贡献与提交记录
 
-徐辅辰（20240313142），24物联1，物联网工程（华为班）。项目按个人方式完成，无其他组员。GitHub 账号为 [destinycheneric02](https://github.com/destinycheneric02)。
+徐辅辰（20240313142），24物联1，物联网工程（华为班）。项目按个人方式完成，无其他组员。GitHub 账号为 [destiny2005-dev](https://github.com/destiny2005-dev)。本仓库保留账号变更之前的原始提交、作者邮箱和时间。
 
 | 提交 | 主要变更 | 核对位置 |
 | --- | --- | --- |
@@ -200,8 +202,9 @@ npm test
 | `a06b221` | 22 项正常、边界及异常用例 | `tools/logic-tests/tests/core.test.ts` |
 | `6a5da25`、`7178e10` | 需求、架构图、运行证据、课程报告及 README | `docs/`、`README.md` |
 | `ab08e09` | 补充存档校验，修正 Windows 测试入口并增加 3 项恢复用例 | `core/StateCodec.ts`、`tools/logic-tests/tests/recovery.test.ts` |
+| `5584172` | 录屏索引、验收用例与复测证据 | `README.md`、`docs/test-evidence/` |
 
-以上应用源码路径以 `entry/src/main/ets/` 为起点。报告表 4.1 对应前六个提交，报告原稿收录于 `7178e10`。12 月 22 日的修复、补测和交付材料整理使用了 Codex 辅助。可用 `git log --oneline` 查看完整历史，用 `git show ab08e09` 查看修复差异。
+以上应用源码路径以 `entry/src/main/ets/` 为起点。报告表 4.1 列出本次账号更新前的九个提交，初版报告收录于 `7178e10`。12 月 22 日的修复、补测和交付材料整理使用了 Codex 辅助。可用 `git log --oneline` 查看完整历史，用 `git show ab08e09` 查看修复差异。
 
 ## 已知限制与说明
 
